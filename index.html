@@ -111,6 +111,17 @@ h2{font-size:1.05rem}
 .ctl button{padding:12px 6px;font-size:.9rem}
 .cnt{margin-top:6px}
 }
+.row{--g:4px}
+.row button{position:relative}
+.x{position:absolute;top:-6px;right:-3px;z-index:2;text-decoration:none;background:var(--ink);color:var(--bg);font:700 .62rem/1 system-ui,sans-serif;padding:3px 5px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tw{position:relative;line-height:0}
+.tw .x{top:-7px;right:-7px;font-size:.75rem;padding:4px 7px}
+.hasloop{row-gap:8px}
+.hasloop button{grid-row:2}
+.lp{grid-row:1;position:relative;height:16px;margin:8px calc((100% - 3*var(--g))/8) 0;border:2px solid var(--ink);border-bottom:none;border-radius:9px 9px 0 0}
+.lp::before{content:"";position:absolute;left:-6px;bottom:-6px;border:5px solid transparent;border-top:7px solid var(--ink);border-bottom:0}
+.lp span{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:var(--card);padding:0 6px;font-size:.66rem;color:var(--mut);white-space:nowrap}
+@media (max-width:480px){.row{--g:3px}}
 </style>
 </head>
 <body>
@@ -140,6 +151,7 @@ s+=`<rect x="${k*20}" y="${r*20}" width="20" height="20" fill="${on?'var(--hl)':
 if(L=='F')s+=circ(!p,d);else{let a={R:[50,56,50,4],L:[10,4,10,56],U:[56,10,4,10],D:[4,50,56,50]}[L];if(p)a=[a[2],a[3],a[0],a[1]];s+=arr(...a,d&&L!='U')}
 return s+'</svg>'}
 const nice=m=>m.replace("'",'’');
+const bdg=m=>m.includes('2')?'<u class="x">×2</u>':'';
 const DS={R:['colonne de droite vers le haut','colonne de droite vers le bas'],L:['colonne de gauche vers le bas','colonne de gauche vers le haut'],U:['rangée du haut vers la gauche','rangée du haut vers la droite'],D:['rangée du bas vers la droite','rangée du bas vers la gauche'],F:['face de devant, sens horaire','face de devant, sens antihoraire']};
 const desc=m=>DS[m[0]][m.includes("'")?1:0]+(m.includes('2')?' (deux fois)':'');
 const g=v=>[0,1,2].map(()=>[v,v,v]);
@@ -166,7 +178,7 @@ const STEPS=[
 {n:'Coins placés',t:'Coins jaunes bien placés',tip:'Un coin déjà à sa place (même mal tourné) va devant à droite. Aucun : fais l’algo 1 fois, puis cherche à nouveau.',v:[
 {n:'',a:"U R U' L' U R' U' L",d:topv(['gYg','YYY','gYg'],[2,2])}]},
 {n:'Coins tournés',t:'Coins jaunes tournés',tip:'Coin sans jaune en haut, devant à droite. Répète jusqu’à ce que le jaune soit en haut (2 ou 4 fois), puis un seul U pour le coin suivant, sans tourner le cube.',v:[
-{n:'',a:"R' D' R D",d:topv(CR,[2,2],{right:[0,0,'Y']})}]}];
+{n:'',a:"R' D' R D U",loop:[0,3],d:topv(CR,[2,2],{right:[0,0,'Y']})}]}];
 let st={s:0,v:0,m:0,done:[]};
 try{st.done=JSON.parse(localStorage.getItem('rbk-done')||'[]')}catch(e){}
 const $=id=>document.getElementById(id);
@@ -176,9 +188,9 @@ $('nav').innerHTML=STEPS.map((x,i)=>`<button data-s="${i}" class="${i==st.s?'on'
 $('card').innerHTML=`<h2>${S.t}</h2><p class="tip">${S.tip}</p>`+
 (S.v.length>1?`<div class="seg">${S.v.map((x,i)=>`<button data-v="${i}" class="${i==st.v?'on':''}">${x.n}</button>`).join('')}</div>`:'')+
 `<div class="diag">${V.d}</div>
-<div class="big">${tile(cur)}<div><b>${nice(cur)}</b><span>${desc(cur)}</span></div></div>
-<div class="row">${mv.map((m,i)=>`<button data-m="${i}" class="${i==st.m?'cur':i<st.m?'past':''}">${tile(m)}<em>${nice(m)}</em></button>`).join('')}</div>
-<div class="ctl"><button data-a="prev" ${st.m?'':'disabled'}>◀ Précédent</button>${last?`<button data-a="again">↺ Recommencer</button><button class="pri" data-a="fin">Étape finie ✓</button>`:`<button class="pri" data-a="next">Suivant ▶</button>`}</div>
+<div class="big"><div class="tw">${tile(cur)}${bdg(cur)}</div><div><b>${nice(cur)}</b><span>${desc(cur)}</span></div></div>
+<div class="row${V.loop?' hasloop':''}">${V.loop?`<div class="lp" style="grid-column:${V.loop[0]+1}/${V.loop[1]+2}"><span>jusqu’au jaune en haut</span></div>`:''}${mv.map((m,i)=>`<button data-m="${i}" class="${i==st.m?'cur':i<st.m?'past':''}">${tile(m)}${bdg(m)}<em>${nice(m)}</em></button>`).join('')}</div>
+<div class="ctl"><button data-a="prev" ${st.m?'':'disabled'}>◀ Précédent</button>${last?`<button data-a="again">↺ Recommencer</button><button class="pri" data-a="fin">Étape finie ✓</button>`:V.loop&&st.m==V.loop[1]?`<button data-a="goto">↺ Refaire</button><button class="pri" data-a="next">Suivant ▶</button>`:`<button class="pri" data-a="next">Suivant ▶</button>`}</div>
 <p class="cnt">Mouvement ${st.m+1} / ${mv.length}</p>`;
 $('pgb').style.width=(st.done.length/STEPS.length*100)+'%';const el=document.querySelector('nav .on');if(el){const n=$('nav');n.scrollLeft=el.offsetLeft-(n.clientWidth-el.offsetWidth)/2}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -188,6 +200,7 @@ else if(d.m!==undefined)st.m=+d.m;
 else if(d.a=='next')st.m++;
 else if(d.a=='prev')st.m--;
 else if(d.a=='again')st.m=0;
+else if(d.a=='goto')st.m=STEPS[st.s].v[st.v].loop[0];
 else if(d.a=='fin'){if(!st.done.includes(st.s))st.done.push(st.s);save();st.m=0;st.v=0;if(st.s<STEPS.length-1)st.s++}
 else if(b.id=='rs'){st={s:0,v:0,m:0,done:[]};save()}
 else return;render()});
