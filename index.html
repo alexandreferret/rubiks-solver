@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rubik’s Cube 3x3 – étages 2 et 3</title>
+<meta name="claude:search" content="Guide interactif pour résoudre un Rubik’s Cube 3x3 à partir du deuxième étage, cube tenu blanc en bas et jaune en haut. On avance mouvement par mouvement avec des flèches et des schémas, pour les arêtes du milieu puis la couche jaune. Proche d’une fiche de résolution ou d’un tutoriel de cubing débutant.">
+<style>
+:root{--bg:#f4f4f1;--card:#fff;--ink:#1a237e;--tx:#1d1d1f;--mut:#666;--line:#8a8a8a;--hl:#ffcc80;--soft:#ececf5;--ok:#2e7d32;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121316;--card:#1e2026;--ink:#a5adff;--tx:#eee;--mut:#aaa;--line:#777;--hl:#8a5a1a;--soft:#2a2d38;--ok:#7bd88f}}
+:root[data-theme="dark"]{--bg:#121316;--card:#1e2026;--ink:#a5adff;--tx:#eee;--mut:#aaa;--line:#777;--hl:#8a5a1a;--soft:#2a2d38;--ok:#7bd88f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:1.25rem;margin:4px 0 8px;color:var(--ink)}
+.chips{display:flex;gap:14px;font-size:.8rem;color:var(--mut);margin-bottom:10px}
+.chips i{display:inline-block;width:11px;height:11px;border:1px solid #000;border-radius:2px;vertical-align:-1px;margin-right:4px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+nav button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;padding:8px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button.dn::after{content:" ✓";color:var(--ok)}
+nav button.on.dn::after{color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:1.1rem;margin:0 0 4px}
+.tip{color:var(--mut);font-size:.9rem;margin:0 0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{border:1.5px solid var(--line);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.seg button.on{background:var(--soft);border-color:var(--ink);font-weight:600}
+.diag{display:flex;justify-content:center;margin:4px 0 12px}
+.diag svg{width:150px;height:auto;max-height:170px}
+.big{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:12px;padding:12px}
+.big svg{width:104px;flex:0 0 104px}
+.big b{font-size:2rem;display:block;line-height:1}
+.big span{color:var(--mut);font-size:.88rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.row button{width:calc((100% - 56px)/8);min-width:52px;flex:1 0 52px;max-width:72px;background:none;border:2px solid transparent;border-radius:8px;padding:2px;color:var(--tx);font:inherit;cursor:pointer;text-align:center}
+.row button svg{width:100%;display:block}
+.row button em{font-style:normal;font-weight:700;font-size:.85rem}
+.row button.cur{border-color:var(--ink);background:var(--soft)}
+.row button.past{opacity:.45}
+.ctl{display:flex;gap:8px}
+.ctl button{flex:1;padding:13px 8px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.ctl button.pri{background:var(--ink);color:var(--bg)}
+.ctl button:disabled{opacity:.35}
+.cnt{font-size:.8rem;color:var(--mut);text-align:center;margin:8px 0 0}
+details{margin-top:14px;font-size:.88rem;color:var(--mut)}
+summary{cursor:pointer}
+.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.leg div{display:flex;align-items:center;gap:8px}
+.leg svg{width:38px;flex:0 0 38px}
+.reset{background:none;border:none;color:var(--mut);text-decoration:underline;font:inherit;font-size:.8rem;cursor:pointer;margin-top:10px;padding:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Rubik’s Cube 3x3 – étages 2 et 3</h1>
+<div class="chips"><span><i style="background:#ffd600"></i>haut</span><span><i style="background:#fff"></i>bas</span><span><i style="background:#2e9e4f"></i>devant</span></div>
+<nav id="nav"></nav>
+<div class="card" id="card"></div>
+<details><summary>Légende des mouvements</summary><div class="leg" id="leg"></div><p>La zone orange tourne dans le sens de la flèche, vue de face. Ne tourne jamais le cube dans tes mains.</p></details>
+<button class="reset" id="rs">Tout réinitialiser</button>
+</main>
+<script>
+const C={Y:'#ffd600',W:'#fff',g:'#bdbdbd',G:'#2e9e4f',B:'#1e6fd9',R:'#d32f2f',O:'#fb8c00'};
+const f=n=>+n.toFixed(1);
+function head(x,y,a,h=9){const b=h*.5,bx=x-h*Math.cos(a),by=y-h*Math.sin(a);return `<polygon points="${f(x)},${f(y)} ${f(bx-b*Math.sin(a))},${f(by+b*Math.cos(a))} ${f(bx+b*Math.sin(a))},${f(by-b*Math.cos(a))}" fill="var(--ink)"/>`}
+function arr(x0,y0,x1,y1,both){const a=Math.atan2(y1-y0,x1-x0),k=5.4;let sx=x0,sy=y0;if(both){sx+=k*Math.cos(a);sy+=k*Math.sin(a)}
+return `<line x1="${f(sx)}" y1="${f(sy)}" x2="${f(x1-k*Math.cos(a))}" y2="${f(y1-k*Math.sin(a))}" stroke="var(--ink)" stroke-width="3"/>`+head(x1,y1,a)+(both?head(x0,y0,a+Math.PI):'')}
+function circ(cw,both){const cx=30,cy=30,r=19,a0=cw?112:68,a1=cw?-203:383,sg=cw?-1:1,back=(9*.8/r)*180/Math.PI;
+const s0=both?a0-sg*back:a0,s1=a1-sg*back,P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];
+let d='';for(let i=0;i<=48;i++){const [x,y]=P(s0+(s1-s0)*i/48);d+=(i?'L':'M')+f(x)+' '+f(y)}
+const hd=(a,w)=>{const t=Math.PI/180*a,tx=(w?1:-1)*(cw?Math.sin(t):-Math.sin(t)),ty=(w?1:-1)*(cw?-Math.cos(t):Math.cos(t)),[x,y]=P(a);return head(x,y,Math.atan2(-ty,tx))};
+return `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3"/>`+hd(a1,1)+(both?hd(a0,0):'')}
+function tile(mv){const L=mv[0],p=mv.includes("'"),d=mv.includes('2');let s='<svg viewBox="0 0 60 60">';
+for(let r=0;r<3;r++)for(let k=0;k<3;k++){const on=L=='F'||(L=='R'&&k==2)||(L=='L'&&k==0)||(L=='U'&&r==0)||(L=='D'&&r==2);
+s+=`<rect x="${k*20}" y="${r*20}" width="20" height="20" fill="${on?'var(--hl)':'var(--card)'}" stroke="var(--line)" stroke-width="1.2"/>`}
+if(L=='F')s+=circ(!p,d);else{let a={R:[50,56,50,4],L:[10,4,10,56],U:[56,10,4,10],D:[4,50,56,50]}[L];if(p)a=[a[2],a[3],a[0],a[1]];s+=arr(...a,d&&L!='U')}
+return s+'</svg>'}
+const nice=m=>m.replace("'",'’');
+const DS={R:['colonne de droite vers le haut','colonne de droite vers le bas'],L:['colonne de gauche vers le bas','colonne de gauche vers le haut'],U:['rangée du haut vers la gauche','rangée du haut vers la droite'],D:['rangée du bas vers la droite','rangée du bas vers la gauche'],F:['face de devant, sens horaire','face de devant, sens antihoraire']};
+const desc=m=>DS[m[0]][m.includes("'")?1:0]+(m.includes('2')?' (deux fois)':'');
+const g=v=>[0,1,2].map(()=>[v,v,v]);
+function iso(top,front,right,hl){const s=10,A=[-.866*s,-.5*s],B=[.866*s,-.5*s],D=[0,s],pt=(a,b,d)=>[f(a*A[0]+b*B[0]+d*D[0]),f(a*A[1]+b*B[1]+d*D[1])];
+let o='<svg viewBox="-30 -32 60 64">',m='';const q=(P,c,k)=>{const t=P.map(x=>x.join(',')).join(' ');o+=`<polygon points="${t}" fill="${C[c]}" stroke="#000" stroke-width=".5"/>`;if(hl.includes(k))m+=`<polygon points="${t}" fill="none" stroke="#e53935" stroke-width="1.8"/>`};
+for(let r=0;r<3;r++)for(let k=0;k<3;k++){q([pt(2-k,2-r,0),pt(3-k,2-r,0),pt(3-k,3-r,0),pt(2-k,3-r,0)],top[r][k],'T'+r+k);
+q([pt(2-k,0,r),pt(3-k,0,r),pt(3-k,0,r+1),pt(2-k,0,r+1)],front[r][k],'F'+r+k);
+q([pt(0,k,r),pt(0,k+1,r),pt(0,k+1,r+1),pt(0,k,r+1)],right[r][k],'R'+r+k)}
+return o+m+'</svg>'}
+function topv(rows,hl,rim){const s=10;let o='<svg viewBox="-8 -8 46 46">';
+rows.forEach((row,r)=>[...row].forEach((c,k)=>o+=`<rect x="${k*s}" y="${r*s}" width="${s}" height="${s}" fill="${C[c]}" stroke="#000" stroke-width=".6"/>`));
+if(hl)o+=`<rect x="${hl[1]*s}" y="${hl[0]*s}" width="${s}" height="${s}" fill="none" stroke="#e53935" stroke-width="1.8"/>`;
+for(const [sd,cs] of Object.entries(rim||{}))cs.forEach((c,i)=>{if(!c)return;const [x,y,w,h]={back:[i*s+1,-5,s-2,3.5],front:[i*s+1,31.5,s-2,3.5],left:[-5,i*s+1,3.5,s-2],right:[31.5,i*s+1,3.5,s-2]}[sd];o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C[c]}" stroke="#000" stroke-width=".5"/>`});
+return o+'</svg>'}
+function e2(edge,tg){const t=g('Y'),fr=g('g'),r=g('g');t[2][1]=edge;fr[0][1]='G';fr[1][1]='G';r[1][1]='O';return iso(t,fr,r,['T21','F01'].concat(tg))}
+const CR=['YYY','YYY','YYg'];
+const STEPS=[
+{n:'Étage 2',t:'Étage 2 · arêtes du milieu',tip:'Prends une arête du haut sans jaune. Tourne U jusqu’à ce que sa couleur de devant colle avec le centre, puis fais l’algo.',v:[
+{n:'Vers la droite',a:"U R U' R' U' F' U F",d:e2('O',['F12','R10'])},{n:'Vers la gauche',a:"U' L' U L U F U' F'",d:e2('R',['F10'])}]},
+{n:'Croix jaune',t:'Croix jaune (en haut)',tip:'Répète l’algo 1 à 3 fois. Le L se place derrière + à gauche, la ligne à l’horizontale.',v:[
+{n:'Point',a:"F R U R' U' F'",d:topv(['ggg','gYg','ggg'])},{n:'L',a:"F R U R' U' F'",d:topv(['gYg','YYg','ggg'])},{n:'Ligne',a:"F R U R' U' F'",d:topv(['ggg','YYY','ggg'])}]},
+{n:'Arêtes jaunes',t:'Arêtes jaunes alignées',tip:'Tourne U jusqu’à avoir 2 arêtes alignées avec leur centre, mets-les derrière + à droite, puis fais l’algo.',v:[
+{n:'',a:"R U R' U R U2 R' U",d:topv(['gYg','YYY','gYg'],0,{back:[0,'B',0],right:[0,'O',0],front:[0,'R',0],left:[0,'G',0]})}]},
+{n:'Coins placés',t:'Coins jaunes bien placés',tip:'Un coin déjà à sa place (même mal tourné) va devant à droite. Aucun : fais l’algo 1 fois, puis cherche à nouveau.',v:[
+{n:'',a:"U R U' L' U R' U' L",d:topv(['gYg','YYY','gYg'],[2,2])}]},
+{n:'Coins tournés',t:'Coins jaunes tournés',tip:'Coin sans jaune en haut, devant à droite. Répète jusqu’à ce que le jaune soit en haut (2 ou 4 fois), puis un seul U pour le coin suivant, sans tourner le cube.',v:[
+{n:'',a:"R' D' R D",d:topv(CR,[2,2],{right:[0,0,'Y']})}]}];
+let st={s:0,v:0,m:0,done:[]};
+try{st.done=JSON.parse(localStorage.getItem('rbk-done')||'[]')}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem('rbk-done',JSON.stringify(st.done))}catch(e){}}
+function render(){const S=STEPS[st.s],V=S.v[st.v],mv=V.a.split(' '),last=st.m>=mv.length-1,cur=mv[st.m];
+$('nav').innerHTML=STEPS.map((x,i)=>`<button data-s="${i}" class="${i==st.s?'on':''} ${st.done.includes(i)?'dn':''}">${x.n}</button>`).join('');
+$('card').innerHTML=`<h2>${S.t}</h2><p class="tip">${S.tip}</p>`+
+(S.v.length>1?`<div class="seg">${S.v.map((x,i)=>`<button data-v="${i}" class="${i==st.v?'on':''}">${x.n}</button>`).join('')}</div>`:'')+
+`<div class="diag">${V.d}</div>
+<div class="big">${tile(cur)}<div><b>${nice(cur)}</b><span>${desc(cur)}</span></div></div>
+<div class="row">${mv.map((m,i)=>`<button data-m="${i}" class="${i==st.m?'cur':i<st.m?'past':''}">${tile(m)}<em>${nice(m)}</em></button>`).join('')}</div>
+<div class="ctl"><button data-a="prev" ${st.m?'':'disabled'}>◀ Précédent</button>${last?`<button data-a="again">↺ Recommencer</button><button class="pri" data-a="fin">Étape finie ✓</button>`:`<button class="pri" data-a="next">Suivant ▶</button>`}</div>
+<p class="cnt">Mouvement ${st.m+1} / ${mv.length}</p>`;
+const el=document.querySelector('nav .on');if(el&&el.scrollIntoView)el.scrollIntoView({inline:'center',block:'nearest'})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.s!==undefined){st.s=+d.s;st.v=0;st.m=0}
+else if(d.v!==undefined){st.v=+d.v;st.m=0}
+else if(d.m!==undefined)st.m=+d.m;
+else if(d.a=='next')st.m++;
+else if(d.a=='prev')st.m--;
+else if(d.a=='again')st.m=0;
+else if(d.a=='fin'){if(!st.done.includes(st.s))st.done.push(st.s);save();st.m=0;st.v=0;if(st.s<STEPS.length-1)st.s++}
+else if(b.id=='rs'){st={s:0,v:0,m:0,done:[]};save()}
+else return;render()});
+$('leg').innerHTML=['R',"R'",'L','U','D','F',"F'",'R2'].map(m=>`<div>${tile(m)}<span><b>${nice(m)}</b></span></div>`).join('');
+render();
+</script>
+</body>
+</html>
